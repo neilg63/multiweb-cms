@@ -1,0 +1,39 @@
+[package]
+name = "multiweb-cms"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.99"
+publish = false
+description = "A content management package for Laravel for Rust applications: content items with jsonb fields, revisions, language and context versions, and media."
+
+[lib]
+name = "multiweb_cms"
+
+# A small host application for running the package on its own: `cargo run --features app -- serve`.
+[[bin]]
+name = "multiweb-cms"
+path = "src/bin/app.rs"
+required-features = ["app"]
+
+[features]
+app = ["account-manager/app"]
+
+[dependencies]
+# Every crate here must use the same minor version of the framework, or their types don't match.
+laravel-rust = { version = "0.7.0", default-features = false, features = ["database", "database-postgres"] }
+account-manager = { path = "../account-manager" }
+laravel-jsonb = { path = "../multiweb-core/laravel_rust_poc/crates/laravel-jsonb" }
+laravel-soft-deletes = { path = "../multiweb-core/laravel_rust_poc/crates/laravel-soft-deletes" }
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["preserve_order"] }
+
+[dev-dependencies]
+account-manager = { path = "../account-manager", features = ["app"] }
+tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
+
+# Line tables keep panic and backtrace locations while making builds faster and binaries smaller.
+[profile.dev]
+debug = "line-tables-only"
+
+[profile.dev.package."*"]
+debug = false
